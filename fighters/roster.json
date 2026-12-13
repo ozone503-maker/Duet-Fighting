@@ -1,0 +1,9 @@
+{
+  "fighters": [
+    {
+      "id": "sparring-bot",
+      "name": "Sparring Bot",
+      "faction": "Brobots"
+    }
+  ]
+}

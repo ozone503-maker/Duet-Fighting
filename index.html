@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0614">
+<title>BroBots vs Humans vs Aliens</title>
+<meta name="claude:search" content="A first-person 3D fighting game in the browser. You fight a rigged robot opponent in a neon ring on a volcano at night, using four light beams on a touch screen for punches, kicks, guards and dodges. Like a modern boxing or Punch-Out style brawler with a CPU that blocks, slips and throws combinations.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Russo+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./lib/three/build/three.module.min.js", "three/addons/": "./lib/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+
+  <div id="hud" class="hide">
+    <div class="bars">
+      <div class="side you"><div class="nm" id="nm0">YOU</div><div class="hp"><s id="tr0"></s><i id="hp0"></i></div><div class="pips" id="pip0"></div></div>
+      <div class="mid"><div id="timer">60</div></div>
+      <div class="side cpu"><div class="nm" id="nm1">CPU</div><div class="hp"><s id="tr1"></s><i id="hp1"></i></div><div class="pips" id="pip1"></div></div>
+    </div>
+    <button id="pause" aria-label="Back to menu">II</button>
+    <div id="banner"></div>
+    <div id="pop"></div>
+  </div>
+
+  <div id="beams" class="hide">
+    <div class="beam foot"><span class="seg" data-l="high"></span><span class="seg" data-l="body"></span><span class="seg" data-l="low"></span></div>
+    <div class="beam hand"><span class="seg" data-l="high"></span><span class="seg" data-l="body"></span><span class="seg" data-l="low"></span></div>
+    <div class="beam hand"><span class="seg" data-l="high"></span><span class="seg" data-l="body"></span><span class="seg" data-l="low"></span></div>
+    <div class="beam foot"><span class="seg" data-l="high"></span><span class="seg" data-l="body"></span><span class="seg" data-l="low"></span></div>
+  </div>
+
+  <div id="title" class="screen hide">
+    <div class="logo"><span>BROBOTS</span><em>vs</em><span>HUMANS</span><em>vs</em><span>ALIENS</span></div>
+    <p class="tag">First person. Close enough to smell the oil.</p>
+    <div class="pick">Your opponent</div>
+    <div id="cards"></div>
+    <div id="diff"><button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div>
+    <button id="go" class="go">FIGHT</button>
+    <button id="howbtn" class="link">How to fight</button>
+    <div id="how" class="hide">
+      <div class="diagram"><i class="f">LEG</i><i class="h">HAND</i><i class="h">HAND</i><i class="f">LEG</i></div>
+      <p><b>Where your thumb lands picks the level.</b> Top of a beam is high, middle is body, bottom is low.</p>
+      <p><b>Inner beams are your hands.</b> Tap to punch. Swipe outward for a hook, swipe up for an uppercut. Hold to guard, and slide to move your guard up or down.</p>
+      <p><b>Outer beams are your legs.</b> Tap to kick. Hold and drag up to step in, down to back off. Flick sideways to slip, flick down to duck.</p>
+      <p><b>Blocking is by level.</b> Watch the glow on his fist or foot: red is high, gold is body, blue is low. On Easy and Normal your hand beams flash the level that's coming.</p>
+      <p class="kb">Keyboard: 1 2 3 pick level, J K punch, H L hook, N M uppercut, U I kick, Space guard, W S step, A D slip, X duck.</p>
+    </div>
+  </div>
+
+  <div id="end" class="screen hide">
+    <h1 id="endTxt">YOU WIN</h1>
+    <h2 id="endSub"></h2>
+    <button id="again" class="go">REMATCH</button>
+    <button id="menu" class="link">Change opponent</button>
+  </div>
+
+  <div id="loading" class="hide"><div class="spin"></div><div id="loadmsg">Loading…</div></div>
+  <div id="toast"></div>
+  <div id="dbg" class="hide"></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
