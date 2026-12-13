@@ -15,6 +15,7 @@ Optional `<id>.json` settings:
 | --- | --- |
 | `name` | name on the title screen and health bar |
 | `faction` | Brobots, Humans or Aliens |
+| `signature` | the swipe-down move: `uppercut`, `haymaker`, `shock-uppercut`, `body-blow`, `axe-kick` or `leg-sweep` (new ones go in `js/moves.js`) |
 | `height` | height in metres (default 1.85) |
 | `rotateY` | extra turn in degrees if the model faces the wrong way |
 

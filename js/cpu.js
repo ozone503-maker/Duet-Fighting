@@ -2,7 +2,7 @@
 // it reads your habits, keeps its distance like a boxer, throws real combinations, punishes whiffs,
 // mixes levels against your guard, and changes mood as the fight swings.
 import { clamp, chance, rand, pick, weighted } from './util.js';
-import { frameData, phaseOf } from './moves.js';
+import { frameData, phaseOf, MOVES } from './moves.js';
 
 export const DIFF = {
   easy: { react: 24, jit: 10, block: 0.4, dodge: 0.12, aggr: 0.4, punish: 0.25, combo: 0.35, read: 0.25, slow: 1.5, dmg: 0.75, warn: true },
@@ -51,9 +51,10 @@ export class CPU {
   }
   predicted() { let best = 'high'; for (const k of LV) if (this.habit[k] > this.habit[best]) best = k; return best; }
   inReach(id, level, side) {
-    const v = this.me.view, limb = id === 'kick' ? 'foot' : 'hand';
+    const v = this.me.view, limb = MOVES[id].limb;
     const base = v.limbBase(limb, side), aim = this.foe.view.aimPoint(level, limb);
-    return base.distanceTo(aim) < v.reach(limb) * (id === 'jab' ? 1.0 : 0.97);
+    // a strike lands when the fist or foot touches the body's surface, so allow for the target's thickness
+    return base.distanceTo(aim) < v.reach(limb) * (id === 'jab' ? 1.0 : 0.97) + (limb === 'foot' ? 0.16 : MOVES[id].kind === 'straight' ? 0.14 : 0.1);
   }
   start(step) {
     const [id, level, side] = step;
@@ -158,6 +159,8 @@ export class CPU {
         if (g && firstLv !== g) w *= 1.6;
         return [w, c.seq];
       });
+      // the signature move: rarer, but more when the foe is hurt or open
+      if (me.sig) { const sg = MOVES[me.sig]; pool.push([2.6 + (foe.hp < 40 ? 1.5 : 0) + (g && g !== sg.sigLevel ? 0.6 : 0), [[me.sig, sg.sigLevel, 'R']]]); }
       this.plan = weighted(pool).map((s) => s.slice());
     }
     const first = this.plan[0];
@@ -169,7 +172,7 @@ export class CPU {
       }
     } else {
       me.moveIntent = 1; // step in to land it
-      if (gap < 0.75) this.plan = [];
+      if (gap < 0.7) this.plan = []; // already as close as the ring allows
     }
   }
 }

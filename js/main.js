@@ -8,21 +8,23 @@ import { FighterView } from './fighter.js';
 import { Input } from './input.js';
 import { CPU, DIFF } from './cpu.js';
 import { Hud } from './hud.js';
-import { LEVEL_COLOR } from './moves.js';
+import { LEVEL_COLOR, MOVES, signatureOf } from './moves.js';
 import { sfx, unlock, buzz } from './audio.js';
 
 const LOG = qs.has('log'), FAST = +(qs.get('fast') || 1);
 const STEP = 1 / FPS, ROUND_TIME = 60, P_START = 0.56, O_START = -0.54;
-const STANDIN = { id: 'sparring-bot', name: 'Sparring Bot', faction: 'Brobots' };
+const STANDIN = { id: 'sparring-bot', name: 'Sparring Bot', faction: 'Brobots', signature: 'haymaker' };
 
 const stage = new Stage($('c'));
 const player = new Combatant('YOU', true), opp = new Combatant('', false);
+player.sig = signatureOf(qs.get('sig') || 'uppercut'); opp.sig = signatureOf(STANDIN.signature);
 const fight = new Fight(player, opp);
 player.view = new PlayerView(stage.scene, stage.camera);
 opp.view = new FighterView(stage.scene);
 const input = new Input($('beams'));
 const hud = new Hud();
 const G = { mode: 'boot', modeT: 0, round: 1, time: ROUND_TIME, diff: qs.get('diff') || 'normal', entry: null, roster: [STANDIN], cpu: null, autoP: null, scale: 1, warnAtk: null, combo: 0, comboT: 0, buffer: [] };
+if (LOG) window.__dbg = { input, G, player, opp };
 window.G = G; // handy in the console
 
 // ---------- roster ----------
@@ -50,6 +52,7 @@ async function useFighter(entry) {
   }
   if (opp.view.fallback) { ok = false; toast(`${entry.name}'s file has no skeleton I can find, so the stand-in is fighting.`); }
   opp.name = ok ? entry.name : STANDIN.name;
+  opp.sig = signatureOf(ok ? entry.signature : STANDIN.signature);
   $('loading').classList.add('hide');
 }
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 4200); }
@@ -107,16 +110,17 @@ function playerControl() {
   player.moveIntent = (G.dashT > 0 ? 1.6 : input.moveIntent());
   if (G.dashT > 0) G.dashT--;
   player.view.cock = input.cock; player.view.cockLevel = input.cockLevel;
-  for (const e of input.events.splice(0)) G.buffer.push({ e, f: fight.frame });
+  for (const e of input.events.splice(0)) { if (LOG) console.log(`[ev] f${fight.frame} input ${e.type} ${e.id || ''} ${e.side || ''} ${e.level || e.kind || ''}`); G.buffer.push({ e, f: fight.frame }); }
   G.buffer = G.buffer.filter((b) => fight.frame - b.f < 12);
   if (!G.buffer.length) return;
   // chain into the next strike once this one has landed or been blocked
   const a = player.atk;
-  if (player.state === 'attack' && a && a.result && a.t >= a.m.startup + a.m.active + 1 && (G.buffer[0].e.type === 'punch' || G.buffer[0].e.type === 'kick')) { player.state = 'idle'; player.atk = null; }
+  if (player.state === 'attack' && a && a.result && a.t >= a.m.startup + a.m.active + 1 && ['punch', 'kick', 'sig'].includes(G.buffer[0].e.type)) { player.state = 'idle'; player.atk = null; }
   if (!player.canAct()) return;
   const { e } = G.buffer.shift();
   if (e.type === 'punch') player.startAttack(e.id, e.side, e.level);
   else if (e.type === 'kick') player.startAttack('kick', e.side, e.level);
+  else if (e.type === 'sig') player.startAttack(player.sig, e.side, MOVES[player.sig].sigLevel);
   else if (e.type === 'dodge') player.startDodge(e.kind);
   else if (e.type === 'dash') G.dashT = 10;
 }
@@ -131,14 +135,16 @@ function handleEvents() {
       if (e.who === opp && DIFF[G.diff].warn) { input.warn(e.atk.level); G.warnAtk = e.atk; }
     } else if (e.type === 'hit') {
       const toYou = e.target === player;
-      stage.burst(e.point, toYou ? 0xff5a3a : LEVEL_COLOR[e.zone], e.heavy ? 40 : 24, e.heavy ? 1.4 : 1);
+      stage.burst(e.point, e.atk?.m.spark || (toYou ? 0xff5a3a : LEVEL_COLOR[e.zone]), e.heavy ? 40 : 24, e.heavy ? 1.4 : 1);
+      if (toYou && e.atk?.m.sig) hud.popText(e.atk.m.name.toUpperCase(), 'red');
       sfx.hit(e.heavy, e.zone);
       e.target.view.react(e);
       if (toYou) { stage.fx.hurt = Math.min(1, stage.fx.hurt + (e.heavy ? 0.9 : 0.5)); if (G.touched) buzz(e.heavy ? 60 : 30); G.combo = 0; }
       else {
         stage.fx.hit = e.heavy ? 1 : 0.5;
         G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 1.1;
-        if (e.counter) hud.popText('COUNTER', 'red');
+        if (e.atk?.m.sig) hud.popText(e.atk.m.name.toUpperCase(), 'gold');
+        else if (e.counter) hud.popText('COUNTER', 'red');
         else if (G.combo > 1) hud.popText(G.combo + ' HITS');
         else if (e.zone === 'high' && e.heavy) hud.popText('CLEAN', 'gold');
       }

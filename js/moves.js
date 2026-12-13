@@ -19,6 +19,23 @@ export const KICK_LEVEL = {
   body: { startup: 14, recovery: 20, dmg: 12, stun: 22 },
   low: { startup: 11, recovery: 15, dmg: 8, stun: 16 },
 };
+
+// Signature moves: swipe down on any beam. Each fighter names one in fighters/<id>.json ("signature": "haymaker").
+// base = the move whose motion it borrows; the rest overrides its numbers. level is where it lands.
+export const SIGNATURES = {
+  uppercut: { base: 'upper', level: 'high', name: 'Uppercut', dmg: 14, stun: 24 },
+  haymaker: { base: 'hook', level: 'high', name: 'Haymaker', startup: 15, recovery: 21, dmg: 18, stun: 26, twist: 0.95, lean: 0.16 },
+  'shock-uppercut': { base: 'upper', level: 'high', name: 'Shock Uppercut', startup: 13, dmg: 17, stun: 26, spark: 0x5fe8ff },
+  'body-blow': { base: 'upper', level: 'body', name: 'Liver Shot', startup: 10, dmg: 13, stun: 24 },
+  'axe-kick': { base: 'kick', level: 'high', name: 'Axe Kick', startup: 19, recovery: 24, dmg: 19, stun: 28, push: 0.2 },
+  'leg-sweep': { base: 'kick', level: 'low', name: 'Leg Sweep', startup: 12, recovery: 18, dmg: 11, stun: 26, push: 0.1 },
+};
+for (const [k, sg] of Object.entries(SIGNATURES)) {
+  const { base, level, ...o } = sg;
+  MOVES['sig:' + k] = { ...MOVES[base], ...(base === 'kick' ? KICK_LEVEL[level] : {}), ...o, sig: true, sigLevel: level };
+}
+export function signatureOf(name) { return SIGNATURES[name] ? 'sig:' + name : 'sig:uppercut'; }
+
 export function frameData(id, level, slow = 1) {
   const m = { ...MOVES[id] };
   if (id === 'kick') Object.assign(m, KICK_LEVEL[level]);

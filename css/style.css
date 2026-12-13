@@ -85,3 +85,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #dbg{position:absolute;left:6px;bottom:6px;font:11px monospace;background:#000a;padding:3px 6px;border-radius:4px;pointer-events:none;max-width:98%}
 @media (prefers-reduced-motion:reduce){#banner.show,#pop.show,.seg.warn{animation-duration:.01s}}
+
+.sliders{display:grid;grid-template-columns:2fr 3fr 3fr 2fr;gap:6px;margin:4px 0 6px}
+.sliders .col{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 4px;border-radius:8px;border:1px solid;background:linear-gradient(to top,currentColor 0,transparent 0) ,#ffffff08}
+.sliders .col::before{content:'';position:absolute;left:50%;top:8px;bottom:24px;width:2px;transform:translateX(-50%);background:linear-gradient(to top,transparent,currentColor);opacity:.5}
+.sliders .col.f{color:#ff5fd0}.sliders .col.h{color:#4ff0ff}
+.sliders em{position:relative;font:700 9px 'Chakra Petch';font-style:normal;letter-spacing:.02em;background:#0b0614;padding:1px 4px;border-radius:4px;white-space:nowrap}
+.sliders em:nth-child(1){opacity:1}.sliders em:nth-child(2){opacity:.85}.sliders em:nth-child(3){opacity:.7}
+.sliders span{font:700 10px 'Chakra Petch';margin-top:2px;opacity:.9}
+.slidekey{display:flex;justify-content:space-between;gap:8px;font:600 11px 'Chakra Petch';color:#cfc6e6;margin-bottom:6px}

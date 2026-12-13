@@ -3,7 +3,8 @@
     {
       "id": "sparring-bot",
       "name": "Sparring Bot",
-      "faction": "Brobots"
+      "faction": "Brobots",
+      "signature": "haymaker"
     }
   ]
 }
