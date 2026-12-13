@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0614">
+<title>BroBots vs Humans vs Aliens</title>
+<meta name="claude:search" content="A first-person 3D fighting game in the browser. You fight a rigged robot opponent in a neon ring on a volcano at night, using four light beams on a touch screen for punches, kicks, guards and dodges. Like a modern boxing or Punch-Out style brawler with a CPU that blocks, slips and throws combinations.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Russo+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./lib/three/build/three.module.min.js", "three/addons/": "./lib/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+
+  <div id="hud" class="hide">
+    <div class="bars">
+      <div class="side you"><div class="nm" id="nm0">YOU</div><div class="hp"><s id="tr0"></s><i id="hp0"></i></div><div class="pips" id="pip0"></div></div>
+      <div class="mid"><div id="timer">60</div></div>
+      <div class="side cpu"><div class="nm" id="nm1">CPU</div><div class="hp"><s id="tr1"></s><i id="hp1"></i></div><div class="pips" id="pip1"></div></div>
+    </div>
+    <button id="pause" aria-label="Back to menu">II</button>
+    <div id="banner"></div>
+    <div id="pop"></div>
+  </div>
+
+  <div id="beams" class="hide">
+    <div class="beam foot"><span class="seg" data-l="high"></span><span class="seg" data-l="body"></span><span class="seg" data-l="low"></span></div>
+    <div class="beam hand"><span class="seg" data-l="high"></span><span class="seg" data-l="body"></span><span class="seg" data-l="low"></span></div>
+    <div class="beam hand"><span class="seg" data-l="high"></span><span class="seg" data-l="body"></span><span class="seg" data-l="low"></span></div>
+    <div class="beam foot"><span class="seg" data-l="high"></span><span class="seg" data-l="body"></span><span class="seg" data-l="low"></span></div>
+  </div>
+
+  <div id="title" class="screen hide">
+    <div class="logo"><span>BROBOTS</span><em>vs</em><span>HUMANS</span><em>vs</em><span>ALIENS</span></div>
+    <p class="tag">First person. Close enough to smell the oil.</p>
+    <div class="pick">Your opponent</div>
+    <div id="cards"></div>
+    <div id="diff"><button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div>
+    <button id="go" class="go">FIGHT</button>
+    <button id="howbtn" class="link">How to fight</button>
+    <div id="how" class="hide">
+      <div class="sliders"><div class="col f"><em>HEAD KICK</em><em>BODY KICK</em><em>LOW KICK</em><span>LEG</span></div><div class="col h"><em>HOOK</em><em>BODY</em><em>JAB</em><span>HAND</span></div><div class="col h"><em>HOOK</em><em>BODY</em><em>JAB</em><span>HAND</span></div><div class="col f"><em>HEAD KICK</em><em>BODY KICK</em><em>LOW KICK</em><span>LEG</span></div></div>
+      <div class="slidekey"><span>&#8593; slide up: short, medium, long</span><span>&#8595; swipe down: signature</span></div>
+      <p><b>Every beam is a slider.</b> Slide up and let go. A short, medium or long slide throws a different strike.</p>
+      <p><b>Hands (inner beams):</b> short is a jab to the head (a tap works too), medium is a cross to the body, long is a hook to the head.</p>
+      <p><b>Legs (outer beams):</b> short is a low kick, medium is a body kick, long is a head kick.</p>
+      <p><b>Swipe down on any beam</b> for your fighter's signature move. Everyone has their own.</p>
+      <p><b>Hold a hand beam still to guard.</b> Your thumb's height sets the guard: top for head, middle for body, bottom for legs. Hold a leg beam still, then drag up or down to step in or back. Flick sideways to slip.</p>
+      <p><b>Blocking is by level.</b> Watch the glow on his fist or foot: red is head, gold is body, blue is legs. On Easy and Normal your hand beams flash the level that's coming.</p>
+      <p class="kb">Keyboard: 1 2 3 pick level, J K punch, H L hook, G signature, U I kick, Space guard, W S step, A D slip, X duck.</p>
+    </div>
+  </div>
+
+  <div id="end" class="screen hide">
+    <h1 id="endTxt">YOU WIN</h1>
+    <h2 id="endSub"></h2>
+    <button id="again" class="go">REMATCH</button>
+    <button id="menu" class="link">Change opponent</button>
+  </div>
+
+  <div id="loading" class="hide"><div class="spin"></div><div id="loadmsg">Loading…</div></div>
+  <div id="toast"></div>
+  <div id="dbg" class="hide"></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
